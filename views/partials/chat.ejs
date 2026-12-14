@@ -1,0 +1,4 @@
+<div class="card"><h3>Discussion with Supervisor</h3>
+<% if (!messages.length) { %><p>No messages yet.</p><% } %>
+<% messages.forEach(m => { %><div class="msg <%= m.SenderRole %>"><b><%= m.SenderName %></b> <small><%= new Date(m.CreatedAt).toLocaleString() %></small><br><%= m.Body %></div><% }) %>
+<form method="post" action="<%= action %>"><label>Your message</label><textarea name="body" rows="3" required></textarea><br><br><button>Send</button></form></div>

@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<div class="card"><h2><%= p.ProjectName %> <span class="badge <%= p.ProjectStatus %>"><%= p.ProjectStatus %></span></h2>
+<p><b>Program:</b> <%= p.OptionName %></p><p><b>Problems:</b> <%= p.ProjectProblems %></p>
+<p><b>Solutions:</b> <%= p.ProjectSolutions %></p><p><b>Abstract:</b> <%= p.ProjectAbstract %></p>
+<p><b>Supervisor:</b> <% if (supervisors.length) { %><%= supervisors[0].SupervisorFirstName %> <%= supervisors[0].SupervisorLastName %> (<%= supervisors[0].SupervisorEmail %>)<% } else { %>Not assigned yet<% } %></p></div>
+<div class="card"><div class="section-heading"><h2>Project Documents</h2><span class="muted">You can update these at any time</span></div>
+<div class="document-panel"><h3>Dissertation / Project Documentation</h3>
+<% if (p.ProjectDissertation && p.ProjectDissertation.startsWith('private_uploads/dissertations/')) { %><p><span class="badge Approved">PDF uploaded</span> <a href="/documents/<%= encodeURIComponent(p.ProjectCode) %>/dissertation" target="_blank" rel="noopener">View uploaded dissertation</a></p><% } else { %><p class="muted">No dissertation PDF uploaded yet. Upload or replace it below when ready.</p><% } %>
+<form method="post" action="/student/projects/<%= encodeURIComponent(p.ProjectCode) %>/dissertation" enctype="multipart/form-data">
+<label for="dissertation">Upload dissertation PDF (maximum 10 MB)</label><input id="dissertation" type="file" name="dissertation" accept=".pdf,application/pdf" required>
+<button type="submit"><%= p.ProjectDissertation ? 'Replace PDF' : 'Upload PDF' %></button></form></div>
+<div class="document-panel"><h3>Source Code Repository</h3>
+<% if (p.ProjectSourceCodes && /^https?:\/\//i.test(p.ProjectSourceCodes)) { %><p><a href="<%= p.ProjectSourceCodes %>" target="_blank" rel="noopener noreferrer">Open source code repository ↗</a></p><% } else { %><p class="muted">No valid source code repository link added yet.</p><% } %>
+<form method="post" action="/student/projects/<%= encodeURIComponent(p.ProjectCode) %>/source-code">
+<label for="sourceCodes">Repository URL (GitHub, GitLab, etc.)</label><input id="sourceCodes" type="url" name="sourceCodes" maxlength="500" placeholder="https://github.com/username/project" value="<%= p.ProjectSourceCodes || '' %>">
+<button type="submit">Save repository link</button></form></div></div>
+<% if (supervisors.length) { %><%- include('../partials/chat', { messages, action: '/student/projects/' + encodeURIComponent(p.ProjectCode) + '/messages' }) %><% } %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+<div class="card"><h2><%= title %></h2>
+<form method="post" action="<%= action %>">
+<label>Project Name *</label><input name="name" value="<%= p.ProjectName||'' %>" required>
+<label>Program (Option) *</label><select name="optionCode" required><option value="">-- choose --</option>
+<% options.forEach(o => { %><option value="<%= o.OptionCode %>" <%= p.OptionCode===o.OptionCode?'selected':'' %>><%= o.OptionName %></option><% }) %></select>
+<label>Problems *</label><textarea name="problems" rows="3" required><%= p.ProjectProblems||'' %></textarea>
+<label>Solutions *</label><textarea name="solutions" rows="3" required><%= p.ProjectSolutions||'' %></textarea>
+<label>Abstract *</label><textarea name="abstract" rows="4" required><%= p.ProjectAbstract||'' %></textarea>
+<p class="muted">You can upload your dissertation PDF and add your source code repository link later from your project page, when they are ready.</p><br>
+<button>Save</button> <a class="btn grey" href="/student">Cancel</a></form></div>
+<%- include('../partials/footer') %>

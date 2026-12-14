@@ -1,0 +1,8 @@
+<%- include('partials/header') %>
+<div class="card" style="max-width:420px;margin:auto"><h2>Login</h2>
+<form method="post" action="/login">
+<label>Login as</label><select name="role"><option value="student">Student</option><option value="supervisor">Supervisor</option><option value="admin">Program (Admin)</option></select>
+<label>Registration Number / Email / Username</label><input name="id" required>
+<label>Password</label><input type="password" name="password" required><br><br>
+<button>Login</button> <a href="/register">Create student account</a></form></div>
+<%- include('partials/footer') %>

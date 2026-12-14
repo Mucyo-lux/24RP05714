@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment variables and passwords
+.env
+.env.*
+!.env.example
+
+# Private student dissertation uploads
+private_uploads/
+
+# Logs and backup files
+*.log
+*.bak
+*.old
+
+# Operating system files
+.DS_Store
+Thumbs.db

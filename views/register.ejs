@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<div class="card"><h2>Create Student Account</h2>
+<form method="post" action="/register">
+<div class="row"><div><label>Registration Number</label><input name="regNumber" value="<%= f.regNumber||'' %>" required></div>
+<div><label>Gender</label><select name="gender"><option>Male</option><option <%= f.gender==='Female'?'selected':'' %>>Female</option></select></div></div>
+<div class="row"><div><label>First Name</label><input name="firstName" value="<%= f.firstName||'' %>" required></div>
+<div><label>Last Name</label><input name="lastName" value="<%= f.lastName||'' %>" required></div></div>
+<div class="row"><div><label>Email</label><input type="email" name="email" value="<%= f.email||'' %>" required></div>
+<div><label>Phone Number</label><input name="phone" value="<%= f.phone||'' %>" required></div></div>
+<div class="row"><div><label>Password</label><input type="password" name="password" required></div>
+<div><label>Confirm Password</label><input type="password" name="confirm" required></div></div><br>
+<button>Register</button> <a href="/login">Already have an account?</a></form></div>
+<%- include('partials/footer') %>

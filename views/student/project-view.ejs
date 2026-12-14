@@ -1,0 +1,13 @@
+<%- include('../partials/header') %>
+<section class="page-heading">
+  <div><span class="eyebrow">APPROVED PROJECT</span><h1><%= p.ProjectName %></h1><p><%= p.ProjectCode %> · <%= p.OptionName %></p></div>
+  <span class="status-badge approved">Approved</span>
+</section>
+<section class="card project-public-details">
+  <div class="detail-section"><h2>Problem Statement</h2><p><%= p.ProjectProblems || 'No problem statement provided.' %></p></div>
+  <div class="detail-section"><h2>Proposed Solution</h2><p><%= p.ProjectSolutions || 'No proposed solution provided.' %></p></div>
+  <div class="detail-section"><h2>Project Abstract</h2><p><%= p.ProjectAbstract || 'No abstract provided.' %></p></div>
+  <% if (p.ProjectSourceCodes && /^https?:\/\//i.test(p.ProjectSourceCodes)) { %><div class="detail-section"><h2>Source Code Repository</h2><p><a href="<%= p.ProjectSourceCodes %>" target="_blank" rel="noopener noreferrer">Open source code repository ↗</a></p></div><% } %>
+  <div class="detail-actions"><a class="btn grey" href="/student/search">Back to Search</a></div>
+</section>
+<%- include('../partials/footer') %>

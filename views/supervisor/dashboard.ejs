@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+<section class="hero"><span class="eyebrow">Supervisor workspace</span><h1>Welcome, <%= user.name %></h1><p>View the projects assigned to you and communicate with students as they develop their research.</p></section>
+<section class="stat-grid"><div class="stat-card"><span class="stat-icon">▤</span><div><strong><%= projects.length %></strong><span>Assigned Projects</span></div></div><div class="stat-card"><span class="stat-icon green">✓</span><div><strong><%= projects.filter(p => p.ProjectStatus === 'Approved').length %></strong><span>Active Approved Projects</span></div></div></section>
+<div id="assigned" class="section-heading"><h2>Assigned Projects</h2></div>
+<% if (!projects.length) { %><div class="card empty-state"><h3>No projects assigned yet</h3><p>When the program administrator assigns a project to you, it will appear here.</p></div><% } %>
+<% projects.forEach(p => { %>
+<div class="card"><div class="section-heading"><h2><%= p.ProjectName %></h2><span class="badge <%= p.ProjectStatus %>"><%= p.ProjectStatus %></span></div>
+<p><b>Student:</b> <%= p.StudentFirstName %> <%= p.StudentLastName %> (<%= p.StudentRegNumber %>) – <%= p.StudentEmail %>, <%= p.StudentPhoneNumber %></p>
+<p><b>Program:</b> <%= p.OptionName %></p><p><b>Problems:</b> <%= p.ProjectProblems %></p>
+<p><b>Solutions:</b> <%= p.ProjectSolutions %></p><p><b>Abstract:</b> <%= p.ProjectAbstract %></p>
+<p><b>Dissertation:</b> <% if (p.ProjectDissertation && p.ProjectDissertation.startsWith('private_uploads/dissertations/')) { %><a href="/documents/<%= encodeURIComponent(p.ProjectCode) %>/dissertation" target="_blank" rel="noopener">View dissertation PDF</a><% } else { %>Not uploaded yet<% } %></p><p><b>Source code:</b> <% if (p.ProjectSourceCodes && /^https?:\/\//i.test(p.ProjectSourceCodes)) { %><a href="<%= p.ProjectSourceCodes %>" target="_blank" rel="noopener noreferrer">Open repository</a><% } else { %>Not provided yet<% } %></p></div>
+<%- include('../partials/chat', { messages: p.messages, action: '/supervisor/projects/' + encodeURIComponent(p.ProjectCode) + '/messages' }) %>
+<% }) %>
+<%- include('../partials/footer') %>

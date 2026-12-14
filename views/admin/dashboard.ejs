@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<section class="hero"><span class="eyebrow">Program workspace</span><h1>Project Administration</h1><p>Review student proposals, manage supervisor assignments and monitor the research pipeline.</p><a class="btn" href="#proposals">Review Proposals ↓</a> <a class="btn outline" href="#supervisors">Manage Supervisors</a></section>
+<section class="stat-grid">
+  <div class="stat-card"><span class="stat-icon">▤</span><div><strong><%= projects.length %></strong><span>Total Proposals</span></div></div>
+  <div class="stat-card"><span class="stat-icon green">✓</span><div><strong><%= projects.filter(p => p.ProjectStatus === 'Approved').length %></strong><span>Approved</span></div></div>
+  <div class="stat-card"><span class="stat-icon amber">◷</span><div><strong><%= projects.filter(p => p.ProjectStatus === 'Pending').length %></strong><span>Pending Review</span></div></div>
+  <div class="stat-card"><span class="stat-icon purple">♙</span><div><strong><%= supervisors.length %></strong><span>Supervisors</span></div></div>
+</section>
+<div class="card" id="proposals"><div class="section-heading"><h2>Student Project Proposals</h2><span class="muted"><%= projects.length %> records</span></div>
+<% if (!projects.length) { %><div class="empty-state">There are no project proposals to review yet.</div><% } else { %><div class="table-wrap"><table><tr><th>Project</th><th>Student</th><th>Program / Documents</th><th>Status</th><th>Supervisor / Action</th></tr>
+<% projects.forEach(p => { %><tr><td><b><%= p.ProjectName %></b><br><small><%= (p.ProjectAbstract || '').slice(0,120) %>...</small></td>
+<td><%= p.StudentName %><br><small><%= p.StudentRegNumber %></small></td><td><%= p.OptionName %><br><small><% if (p.ProjectDissertation && p.ProjectDissertation.startsWith('private_uploads/dissertations/')) { %><a href="/documents/<%= encodeURIComponent(p.ProjectCode) %>/dissertation" target="_blank" rel="noopener">View dissertation PDF</a><% } else { %>No dissertation yet<% } %><br><% if (p.ProjectSourceCodes && /^https?:\/\//i.test(p.ProjectSourceCodes)) { %><a href="<%= p.ProjectSourceCodes %>" target="_blank" rel="noopener noreferrer">Source code</a><% } else { %>No source code link<% } %></small></td>
+<td><span class="badge <%= p.ProjectStatus %>"><%= p.ProjectStatus %></span></td>
+<td><% if (p.ProjectStatus === 'Approved') { %><%= p.SupervisorName || 'Assignment not found' %><% } else { %>
+<form method="post" action="/admin/projects/<%= encodeURIComponent(p.ProjectCode) %>/approve"><label>Assign supervisor</label><select name="supervisorEmail" required><option value="">Choose supervisor...</option>
+<% supervisors.forEach(s => { %><option value="<%= s.SupervisorEmail %>"><%= s.SupervisorFirstName %> <%= s.SupervisorLastName %></option><% }) %></select><button class="green" <%= supervisors.length ? '' : 'disabled' %>>Approve &amp; Assign</button></form>
+<form method="post" action="/admin/projects/<%= encodeURIComponent(p.ProjectCode) %>/reject"><button class="red">Reject</button></form><% } %></td></tr><% }) %></table></div><% } %></div>
+<div class="card" id="supervisors"><div class="section-heading"><h2>Add Supervisor</h2><span class="muted">Create a supervisor account</span></div><form method="post" action="/admin/supervisors"><div class="row">
+<div><label>First Name</label><input name="firstName" required maxlength="60"></div><div><label>Last Name</label><input name="lastName" required maxlength="60"></div></div><div class="row">
+<div><label>Email</label><input type="email" name="email" required maxlength="120"></div><div><label>Phone</label><input name="phone" maxlength="20"></div>
+<div><label>Password</label><input type="password" name="password" required minlength="6"></div></div><br><button>Add Supervisor</button></form></div>
+<%- include('../partials/footer') %>

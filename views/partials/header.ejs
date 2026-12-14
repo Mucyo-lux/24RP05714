@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10234f">
+  <title>RP/FYP Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<% if (user) { %>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/<%= user.role %>"><span class="brand-mark">RP</span><span><strong>FYP Portal</strong><small>Research Project Management</small></span></a>
+    <div class="sidebar-label">WORKSPACE</div>
+    <nav class="side-nav">
+      <% if (user.role === 'student') { %>
+        <a class="nav-link" href="/student"><span class="nav-icon">▦</span>Dashboard</a>
+        <a class="nav-link" href="/student"><span class="nav-icon">▤</span>My Projects</a>
+        <a class="nav-link" href="/student/search"><span class="nav-icon">⌕</span>Search Projects</a>
+        <a class="nav-link" href="/student/projects/new"><span class="nav-icon">＋</span>Submit Proposal</a>
+      <% } else if (user.role === 'admin') { %>
+        <a class="nav-link" href="/admin"><span class="nav-icon">▦</span>Dashboard</a>
+        <a class="nav-link" href="/admin#proposals"><span class="nav-icon">▤</span>Proposals</a>
+        <a class="nav-link" href="/admin#supervisors"><span class="nav-icon">♙</span>Supervisors</a>
+      <% } else if (user.role === 'supervisor') { %>
+        <a class="nav-link" href="/supervisor"><span class="nav-icon">▦</span>Dashboard</a>
+        <a class="nav-link" href="/supervisor#assigned"><span class="nav-icon">▤</span>Assigned Projects</a>
+      <% } %>
+    </nav>
+    <div class="sidebar-note"><span class="note-icon">✦</span><strong>Research. Build. Achieve.</strong><p>Your journey from an idea to a finished project starts here.</p></div>
+    <a class="logout-link" href="/logout"><span class="nav-icon">↪</span>Sign out</a>
+  </aside>
+  <section class="main-area">
+    <header class="topbar"><div class="topbar-context">RP Musanze <span>/</span> <b><%= user.role === 'admin' ? 'Administration' : user.role.charAt(0).toUpperCase() + user.role.slice(1) %></b></div><div class="topbar-user"><span class="avatar"><%= (user.name || 'U').split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase() %></span><span><strong><%= user.name %></strong><small><%= user.role === 'admin' ? 'Program Administrator' : user.role.charAt(0).toUpperCase() + user.role.slice(1) %></small></span></div></header>
+    <main class="page-content">
+<% } else { %>
+<div class="auth-shell">
+  <header class="auth-topbar"><a class="brand auth-brand" href="/login"><span class="brand-mark">RP</span><span><strong>FYP Portal</strong><small>Research Project Management</small></span></a><div><a href="/login">Login</a><a class="btn" href="/register">Create account</a></div></header>
+  <main class="auth-content">
+<% } %>
+<% if (typeof flash !== 'undefined' && flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>

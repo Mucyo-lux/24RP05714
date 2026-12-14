@@ -1,0 +1,118 @@
+<%- include('../partials/header') %>
+<section class="page-heading">
+  <div><span class="eyebrow">PROJECT DISCOVERY</span><h1>Explore approved projects</h1><p>Search previous projects by title, project code, problem, abstract or program.</p></div>
+</section>
+<section class="card live-search-card">
+  <label for="projectLiveSearch">Search projects</label>
+  <div class="live-search-control">
+    <span class="live-search-icon" aria-hidden="true">⌕</span>
+    <input id="projectLiveSearch" type="search" value="<%= q %>" placeholder="Start typing a project name or keyword..." autocomplete="off" aria-describedby="liveSearchHint liveSearchStatus">
+    <span id="liveSearchSpinner" class="search-spinner" hidden aria-label="Searching"></span>
+  </div>
+  <p id="liveSearchHint" class="muted search-hint">Results appear automatically as you type (minimum 2 characters).</p>
+  <p id="liveSearchStatus" class="search-status" role="status" aria-live="polite"><% if (q) { %><%= results.length %> matching approved project(s).<% } %></p>
+</section>
+<section class="card live-search-results">
+  <div class="section-title-row"><h2>Matching projects</h2><span id="liveSearchCount" class="result-count"><%= results.length %></span></div>
+  <div id="liveSearchResults">
+    <% if (q && results.length) { %>
+      <% results.forEach(p => { %>
+        <article class="search-result-item"><div class="search-result-content"><div class="search-result-top"><h3><%= p.ProjectName %></h3><span class="status-badge approved">Approved</span></div><p><%= p.ProjectAbstract || 'No abstract provided.' %></p><small><%= p.ProjectCode %> · <%= p.OptionName %></small></div><a class="btn grey search-view-btn" href="/student/projects/<%= encodeURIComponent(p.ProjectCode) %>/view">View</a></article>
+      <% }) %>
+    <% } else if (q) { %>
+      <p class="empty-search">No matching approved projects found. Try another keyword.</p>
+    <% } else { %>
+      <p class="empty-search">Start typing above to find previously approved projects.</p>
+    <% } %>
+  </div>
+</section>
+<script>
+(() => {
+  const input = document.getElementById('projectLiveSearch');
+  const resultsBox = document.getElementById('liveSearchResults');
+  const count = document.getElementById('liveSearchCount');
+  const status = document.getElementById('liveSearchStatus');
+  const spinner = document.getElementById('liveSearchSpinner');
+  if (!input || !resultsBox) return;
+
+  let debounceTimer;
+  let activeController;
+
+  const addText = (parent, tag, className, value) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = value == null ? '' : String(value);
+    parent.appendChild(el);
+    return el;
+  };
+
+  const renderResults = (projects) => {
+    resultsBox.replaceChildren();
+    count.textContent = String(projects.length);
+    status.textContent = `${projects.length} matching approved project${projects.length === 1 ? '' : 's'}.`;
+
+    if (!projects.length) {
+      addText(resultsBox, 'p', 'empty-search', 'No matching approved projects found. Try another keyword.');
+      return;
+    }
+
+    projects.forEach((project) => {
+      const article = document.createElement('article');
+      article.className = 'search-result-item';
+      const top = document.createElement('div');
+      top.className = 'search-result-top';
+      addText(top, 'h3', '', project.ProjectName);
+      addText(top, 'span', 'status-badge approved', 'Approved');
+      article.appendChild(top);
+      addText(article, 'p', '', project.ProjectAbstract || 'No abstract provided.');
+      addText(article, 'small', '', `${project.ProjectCode} · ${project.OptionName}`);
+      const view = document.createElement('a');
+      view.className = 'btn grey search-view-btn';
+      view.href = `/student/projects/${encodeURIComponent(project.ProjectCode)}/view`;
+      view.textContent = 'View';
+      article.appendChild(view);
+      resultsBox.appendChild(article);
+    });
+  };
+
+  const search = async () => {
+    const query = input.value.trim();
+    if (query.length < 2) {
+      if (activeController) activeController.abort();
+      spinner.hidden = true;
+      resultsBox.replaceChildren();
+      count.textContent = '0';
+      status.textContent = query.length ? 'Type at least 2 characters to search.' : 'Start typing above to find previously approved projects.';
+      addText(resultsBox, 'p', 'empty-search', status.textContent);
+      return;
+    }
+
+    if (activeController) activeController.abort();
+    activeController = new AbortController();
+    spinner.hidden = false;
+    status.textContent = 'Searching approved projects...';
+
+    try {
+      const response = await fetch(`/student/search/live?q=${encodeURIComponent(query)}`, {
+        headers: { 'Accept': 'application/json' },
+        signal: activeController.signal
+      });
+      if (!response.ok) throw new Error('Search request failed');
+      const data = await response.json();
+      if (input.value.trim() === query) renderResults(data.results || []);
+    } catch (error) {
+      if (error.name !== 'AbortError') status.textContent = 'Unable to search right now. Please try again.';
+    } finally {
+      if (activeController && !activeController.signal.aborted) spinner.hidden = true;
+    }
+  };
+
+  input.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(search, 250);
+  });
+
+  if (input.value.trim().length >= 2) search();
+})();
+</script>
+<%- include('../partials/footer') %>

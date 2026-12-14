@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<section class="hero"><span class="eyebrow">Student workspace</span><h1>Welcome back, <%= user.name %>!</h1><p>Manage your final year research, follow proposal progress and stay connected with your supervisor.</p><a class="btn" href="/student/projects/new">＋ Submit New Proposal</a> <a class="btn outline" href="/student/search">Search Projects</a></section>
+<section class="stat-grid">
+  <div class="stat-card"><span class="stat-icon">▤</span><div><strong><%= projects.length %></strong><span>My Projects</span></div></div>
+  <div class="stat-card"><span class="stat-icon green">✓</span><div><strong><%= projects.filter(p => p.ProjectStatus === 'Approved').length %></strong><span>Approved</span></div></div>
+  <div class="stat-card"><span class="stat-icon amber">◷</span><div><strong><%= projects.filter(p => p.ProjectStatus === 'Pending').length %></strong><span>Pending Review</span></div></div>
+  <div class="stat-card"><span class="stat-icon purple">⌕</span><div><strong><%= projects.filter(p => p.ProjectStatus === 'Rejected').length %></strong><span>Needs Attention</span></div></div>
+</section>
+<div class="card"><div class="section-heading"><h2>My Projects</h2><a href="/student/projects/new" class="btn">＋ New Proposal</a></div>
+<% if (!projects.length) { %><div class="empty-state"><h3>Your research journey starts here</h3><p>You have not submitted any project yet. Search existing projects, then submit your proposal.</p><a class="btn" href="/student/search">Explore Projects</a></div>
+<% } else { %><div class="table-wrap"><table><tr><th>Project</th><th>Program</th><th>Status</th><th>Actions</th></tr>
+<% projects.forEach(p => { %><tr><td><strong><%= p.ProjectName %></strong></td><td><%= p.OptionName %></td><td><span class="badge <%= p.ProjectStatus %>"><%= p.ProjectStatus %></span></td>
+<td><a class="btn grey" href="/student/projects/<%= p.ProjectCode %>">View</a>
+<% if (p.ProjectStatus !== 'Approved') { %> <a class="btn outline" href="/student/projects/<%= p.ProjectCode %>/edit">Edit</a>
+<form class="inline" method="post" action="/student/projects/<%= p.ProjectCode %>/delete" onsubmit="return confirm('Delete this project?')"><button class="red">Delete</button></form><% } %></td></tr><% }) %></table></div><% } %></div>
+<%- include('../partials/footer') %>
